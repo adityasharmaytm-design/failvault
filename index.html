@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FailVault AI - Failure Resume & Mistake Library</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;--red:#ef4444;--red2:#dc2626;--purple:#8b5cf6;--green:#10b981;--border:#334155}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+body{background:var(--bg);color:var(--text);line-height:1.6;padding-bottom:50px}
+header{background:linear-gradient(135deg,#1e293b,#0f172a);border-bottom:1px solid var(--border);padding:2.5rem 1rem;text-align:center}
+header h1{font-size:2.5rem;margin-bottom:.5rem;letter-spacing:-1px}header h1 .name{color:var(--red)}
+.ai-badge-title{background:linear-gradient(90deg,#8b5cf6,#ec4899);background-clip:text;-webkit-background-clip:text;color:transparent;font-size:1.2rem;vertical-align:super}
+header p{color:var(--muted);max-width:650px;margin:0 auto 1.5rem;font-size:1.1rem}
+button{cursor:pointer}.btn-primary{background:var(--red);color:white;border:0;padding:.8rem 1.5rem;font-size:1rem;font-weight:bold;border-radius:8px}.btn-primary:hover{background:var(--red2)}
+.btn-ai{background:linear-gradient(135deg,var(--purple),#ec4899);color:white;border:0;padding:.6rem 1rem;font-size:.9rem;font-weight:bold;border-radius:6px;margin-top:.6rem}
+.btn-ai:disabled{opacity:.55;cursor:wait}
+.container{max-width:1000px;margin:2rem auto;padding:0 1rem}
+.search-box{max-width:550px;margin:0 auto 1.5rem}.search-box input{width:100%;padding:.8rem 1.2rem;border-radius:25px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:1rem;outline:none}
+.filters{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-bottom:2rem}
+.filter-btn{background:var(--card);color:var(--muted);border:1px solid var(--border);padding:.5rem 1rem;border-radius:20px;font-size:.9rem}
+.filter-btn.active,.filter-btn:hover{background:var(--red);color:white;border-color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.card:hover{border-color:var(--red)}.badge{display:inline-block;background:#ef444426;color:var(--red);padding:.25rem .75rem;border-radius:12px;font-size:.8rem;font-weight:bold;margin-bottom:.8rem}
+.card h3{font-size:1.2rem;margin-bottom:.8rem}.section-title{font-size:.8rem;text-transform:uppercase;color:var(--muted);margin-top:.8rem}
+.mistake-text{color:#cbd5e1;font-size:.95rem;margin-bottom:.8rem;overflow-wrap:anywhere}
+.lesson-box{background:#10b9811a;border-left:3px solid var(--green);padding:.75rem;border-radius:4px;font-size:.9rem;color:#a7f3d0;margin-top:.5rem;overflow-wrap:anywhere}
+.card-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--border);font-size:.85rem;color:var(--muted)}
+.upvote-btn,.delete-btn{background:transparent;border:1px solid var(--border);color:var(--text);padding:.35rem .65rem;border-radius:6px}
+.delete-btn{color:var(--muted);border:0}.delete-btn:hover{color:var(--red)}
+.modal{display:none;position:fixed;inset:0;background:#000c;justify-content:center;align-items:center;padding:1rem;z-index:1000;overflow-y:auto}
+.modal-content{background:var(--card);padding:2rem;border-radius:12px;width:100%;max-width:520px;border:1px solid var(--border);max-height:92vh;overflow-y:auto;margin:auto}
+.modal-content h2{margin-bottom:1rem}.form-group{margin-bottom:1rem}
+.form-group label{display:block;margin-bottom:.4rem;color:var(--muted);font-size:.9rem}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:.75rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:white;font-size:1rem}
+.form-group textarea{resize:vertical}.modal-actions{display:flex;justify-content:flex-end;gap:1rem;margin-top:1.5rem}
+.btn-secondary{background:transparent;color:var(--muted);border:1px solid var(--border);padding:.7rem 1.2rem;border-radius:8px}
+
+.idea-panel{background:linear-gradient(135deg,#251d45,#1e293b);border:1px solid #6546a5;border-radius:14px;padding:1.4rem;margin:0 0 2rem}
+.idea-panel h2{font-size:1.35rem;margin-bottom:.35rem}
+.idea-panel p{color:var(--muted);font-size:.92rem}
+.idea-controls{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:1rem}
+.idea-controls input{flex:1;min-width:220px;padding:.8rem 1rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:1rem}
+.idea-result{white-space:pre-wrap;overflow-wrap:anywhere;background:#0f172a;border:1px solid var(--border);border-radius:8px;padding:1rem;margin-top:1rem;min-height:70px;color:#e9d5ff}
+.notice{font-size:.82rem;color:var(--muted);margin-top:.6rem}.empty-state{text-align:center;color:var(--muted);grid-column:1/-1;padding:3rem 1rem}
+@media(max-width:480px){header h1{font-size:2rem}.modal-content{padding:1.25rem}.card-footer{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<h1>Fail<span class="name">Vault</span> <span class="ai-badge-title">AI</span></h1>
+<p>Success stories har jagah hain. Yahan padhein log kahan fail hue, kya galti ki, aur AI se uska solution seekhein.</p>
+<button class="btn-primary" onclick="openModal()">+ Apna Failure Share Karein</button>
+</header>
+
+<main class="container">
+<div class="search-box"><input type="text" id="searchInput" placeholder="🔍 Koi galti ya topic search karein..." oninput="renderStories()"></div>
+<div class="filters">
+<button class="filter-btn active" onclick="filterStories('All',this)">All</button>
+<button class="filter-btn" onclick="filterStories('Coding & Tech',this)">Coding & Tech</button>
+<button class="filter-btn" onclick="filterStories('Startup & Business',this)">Startup & Business</button>
+<button class="filter-btn" onclick="filterStories('Career & Study',this)">Career & Study</button>
+<button class="filter-btn" onclick="filterStories('Content Creation',this)">Content Creation</button>
+</div>
+
+<section class="idea-panel">
+  <h2>🆘 Ask for Help — AI Will Find Ideas</h2>
+  <p>Insaan apni problem ya zaroorat likhega. AI khud useful ideas aur practical next steps dega — kisi human idea submit karne ki zaroorat nahi.</p>
+  <div class="idea-controls">
+    <textarea id="ideaPrompt" rows="3" maxlength="1200" placeholder="Mujhe kis cheez mein help chahiye? Apni problem yahan likhein..."></textarea>
+    <button type="button" class="btn-ai" id="ideaBtn" onclick="generateIdeas()">✨ Get AI Help & Ideas</button>
+  </div>
+  <p class="notice" id="ideaNotice">Problem likhkar button dabayein. AI aapko ideas aur steps dega.</p>
+  <div class="idea-result" id="ideaResult" aria-live="polite">AI ke ideas yahan dikhenge...</div>
+</section>
+
+<div class="grid" id="storiesGrid"></div>
+</main>
+
+<div class="modal" id="storyModal">
+<div class="modal-content">
+<h2>Apni Galti Share Karein</h2>
+<form id="failureForm" onsubmit="addStory(event)">
+<div class="form-group"><label for="title">Project / Event Title</label><input type="text" id="title" placeholder="Jaise: Mera pehla Android App fail ho gaya" maxlength="100" required></div>
+<div class="form-group"><label for="category">Category</label>
+<select id="category"><option>Coding & Tech</option><option>Startup & Business</option><option>Career & Study</option><option>Content Creation</option></select></div>
+<div class="form-group"><label for="mistake">Kya Galti Hui? (The Mistake)</label><textarea id="mistake" rows="3" maxlength="1200" placeholder="Detail mein batayein kya galat hua..." required></textarea>
+<button type="button" class="btn-ai" id="aiBtn" onclick="generateAILesson()">✨ AI Se Seekh Generate Karein</button>
+<p class="notice" id="aiNotice">AI chalane ke liye apna Cloudflare Worker URL code mein set karein. API key Worker ke andar secret rakhein.</p></div>
+<div class="form-group"><label for="lesson">Isse Kya Seekha? (The Lesson)</label><textarea id="lesson" rows="3" maxlength="1200" placeholder="Khud likhein ya AI suggestion edit karein..." required></textarea></div>
+<div class="form-group"><label for="author">Aapka Naam</label><input type="text" id="author" value="Anonymous" maxlength="40"></div>
+<div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn-primary">Publish Karein</button></div>
+</form>
+</div>
+</div>
+
+<script>
+
+const defaultStories = [
+  {id:1,title:"6 Mahine Coding Ki, 0 Users Aaye",category:"Coding & Tech",mistake:"Bina users se pooche complex app banaya; kisi ko zaroorat nahi thi.",lesson:"Pehle simple prototype banayein aur users se feedback lein.",author:"Rahul_Dev",helpful:42},
+  {id:2,title:"Database Backup Nahi Liya",category:"Coding & Tech",mistake:"Testing ke waqt backup nahi tha aur data loss ho gaya.",lesson:"Regular backups aur version control ka use karein.",author:"Anonymous",helpful:89},
+  {id:3,title:"50 Videos Ke Baad Channel Ruk Gaya",category:"Content Creation",mistake:"Har video mein alag topic try kiya.",lesson:"Ek topic par focus karein aur audience feedback dekhein.",author:"Sneha Vlogs",helpful:31},
+  {id:4,title:"Exam Se Ek Raat Pehle Naya Topic",category:"Career & Study",mistake:"Aakhiri waqt par naye chapters shuru kiye.",lesson:"Pehle se chhote study targets banayein aur revision karein.",author:"Arjun_99",helpful:64}
+];
+let stories = [];
+try { stories = JSON.parse(localStorage.getItem("failVaultStories")) || defaultStories; }
+catch { stories = defaultStories; }
+let currentFilter = "All";
+function saveStories(){ localStorage.setItem("failVaultStories", JSON.stringify(stories)); }
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>'"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[ch]));
+}
+
+// Demo mode: leave this blank. For a public website, connect a secure backend
+// that stores the Gemini key on the server. Never publish a real API key here.
+// Paste your actual Cloudflare Worker URL here.
+// Example: https://failvault-ai.your-subdomain.workers.dev
+const AI_WORKER_URL = "https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev";
+
+
+async function askFailVaultAI(payload){
+  if(AI_WORKER_URL.includes("YOUR-WORKER") || !AI_WORKER_URL.startsWith("https://")){
+    throw new Error("Pehle code mein apna actual Cloudflare Worker URL paste karein.");
+  }
+  const response = await fetch(AI_WORKER_URL, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(payload)
+  });
+  let data;
+  try { data = await response.json(); }
+  catch { throw new Error("Worker ne valid JSON response nahi diya."); }
+  if(!response.ok) throw new Error(data.error || data.message || `Request failed (${response.status})`);
+  const answer = data.ideas || data.lesson || data.text ||
+    data.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+  if(!answer) throw new Error("AI response mein text nahi mila.");
+  return String(answer).trim();
+}
+
+async function generateIdeas(){
+  const prompt = document.getElementById("ideaPrompt").value.trim();
+  const resultBox = document.getElementById("ideaResult");
+  const notice = document.getElementById("ideaNotice");
+  const button = document.getElementById("ideaBtn");
+  if(!prompt){ alert("Pehle likhein ki kis topic par idea chahiye!"); return; }
+  button.disabled = true;
+  button.textContent = "⏳ AI Ideas Soch Raha Hai...";
+  notice.textContent = "AI aapke topic ke liye ideas bana raha hai...";
+  resultBox.textContent = "";
+  try{
+    const answer = await askFailVaultAI({
+      task: "help",
+      prompt: prompt,
+      instruction: "The user is asking for help with a problem. Do all the idea generation yourself; do not ask the user to provide ideas or require human brainstorming. First briefly understand the problem, then give 5 useful and realistic ideas/solutions, explain the best option, and provide clear beginner-friendly next steps in Hindi or Hinglish. If important information is missing, state a reasonable assumption instead of stopping."
+    });
+    resultBox.textContent = answer;
+    notice.textContent = "Ideas ready! Aap inmein se kisi idea ko apne project ke liye choose kar sakte hain.";
+  }catch(error){
+    console.error("AI idea error:", error);
+    notice.textContent = "AI connection mein dikkat aayi.";
+    resultBox.textContent = error.message;
+  }finally{
+    button.disabled = false;
+    button.textContent = "✨ AI Se Ideas Maango";
+  }
+}
+
+
+async function generateAILesson(){
+  const mistakeText = document.getElementById("mistake").value.trim();
+  const lessonBox = document.getElementById("lesson");
+  const aiBtn = document.getElementById("aiBtn");
+  if(!mistakeText){ alert("Pehle 'Kya Galti Hui?' box mein apni galti likhein!"); return; }
+  aiBtn.disabled = true;
+  aiBtn.textContent = "⏳ AI Soch Raha Hai...";
+  try{
+    const answer = await askFailVaultAI({
+      task: "lesson",
+      mistake: mistakeText,
+      category: document.getElementById("category").value,
+      instruction: "Explain the lesson learned from this mistake in clear, practical Hindi or Hinglish."
+    });
+    lessonBox.value = answer;
+  }catch(error){
+    console.error("AI lesson error:", error);
+    alert("AI se connect karne mein dikkat aayi: " + error.message);
+  }finally{
+    aiBtn.disabled = false;
+    aiBtn.textContent = "✨ AI Se Seekh Generate Karein";
+  }
+}
+
+function renderStories(){
+const grid=document.getElementById("storiesGrid"),query=document.getElementById("searchInput").value.toLowerCase().trim();grid.innerHTML="";
+const filtered=stories.filter(s=>(currentFilter==="All"||s.category===currentFilter)&&`${s.title} ${s.mistake} ${s.lesson} ${s.author}`.toLowerCase().includes(query));
+if(!filtered.length){grid.innerHTML='<div class="empty-state">Koi story nahi mili. Aap pehli story add kar sakte hain!</div>';return}
+filtered.forEach(story=>{
+const card=document.createElement("article");card.className="card";
+card.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><span class="badge">${escapeHTML(story.category)}</span><button class="delete-btn" onclick="deleteStory(${Number(story.id)})" aria-label="Delete story" title="Delete story">✖</button></div><h3>${escapeHTML(story.title)}</h3><div class="section-title">Kya Galti Hui:</div><p class="mistake-text">${escapeHTML(story.mistake)}</p><div class="lesson-box"><strong>💡 Seekh:</strong> ${escapeHTML(story.lesson)}</div></div><div class="card-footer"><span>By ${escapeHTML(story.author||"Anonymous")}</span><button class="upvote-btn" onclick="upvote(${Number(story.id)})">👍 Helpful (${Number(story.helpful)||0})</button></div>`;
+grid.appendChild(card);
+});
+}
+function filterStories(category,button){currentFilter=category;document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));button.classList.add("active");renderStories()}
+function openModal(){document.getElementById("storyModal").style.display="flex";document.getElementById("title").focus()}
+function closeModal(){document.getElementById("storyModal").style.display="none"}
+function addStory(event){
+event.preventDefault();
+stories.unshift({id:Date.now(),title:document.getElementById("title").value.trim(),category:document.getElementById("category").value,mistake:document.getElementById("mistake").value.trim(),lesson:document.getElementById("lesson").value.trim(),author:document.getElementById("author").value.trim()||"Anonymous",helpful:0});
+saveStories();document.getElementById("failureForm").reset();closeModal();renderStories();
+}
+function deleteStory(id){if(confirm("Kya aap is story ko delete karna chahte hain?")){stories=stories.filter(s=>s.id!==id);saveStories();renderStories()}}
+function upvote(id){const story=stories.find(s=>s.id===id);if(story){story.helpful=(Number(story.helpful)||0)+1;saveStories();renderStories()}}
+document.getElementById("storyModal").addEventListener("click",e=>{if(e.target.id==="storyModal")closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+renderStories();
+</script>
+</body>
+</html>
